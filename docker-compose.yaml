@@ -1,0 +1,34 @@
+services:
+  nginx:
+    image: ${ECR_REGISTRY}/${ECR_NGINX_REPO}:${IMAGE_TAG}
+    container_name: nginx-container
+    ports:
+      - "80:80"
+    depends_on:
+      - fastapi
+    restart: unless-stopped
+    networks:
+      webnet:
+        aliases:
+          - nginx-svc
+
+  fastapi:
+    image: ${ECR_REGISTRY}/${ECR_FASTAPI_REPO}:${IMAGE_TAG}
+    container_name: fastapi-container
+    expose:
+      - "8000"
+    environment:
+      - DB_HOST=${DB_HOST}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_NAME=${DB_NAME}
+    restart: unless-stopped
+    networks:
+      webnet:
+        aliases:
+          - fastapi-svc
+
+networks:
+  webnet:
+    driver: bridge
+    name: webnet
